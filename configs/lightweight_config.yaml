@@ -1,0 +1,47 @@
+# Lightweight configuration for testing on systems with limited memory
+
+model:
+  # Use smaller ESM2 model (35M parameters instead of 650M)
+  esm_model_name: "facebook/esm2_t6_8M_UR50D"  # Smallest ESM2 model
+  esm_dim: 320  # Embedding dimension for t6 model
+  kmer_dim: 8000
+  property_dim: 50
+  hidden_dim: 256  # Reduced from 512
+  fusion_dim: 128  # Reduced from 256
+  num_attention_heads: 4  # Reduced from 8
+  dropout: 0.3
+  use_hierarchy: true
+
+training:
+  batch_size: 4  # Small batch size
+  num_epochs: 10
+  learning_rate: 3e-5
+  weight_decay: 0.01
+  warmup_steps: 100
+  gradient_clip: 1.0
+  early_stopping_patience: 5
+  save_checkpoint_every: 2
+  use_mixed_precision: false  # Disable for stability
+  num_workers: 0  # Single worker
+
+data:
+  raw_data_dir: "data/raw"
+  processed_data_dir: "data/processed"
+  features_dir: "data/features"
+  train_split: 0.7
+  val_split: 0.15
+  test_split: 0.15
+  max_sequence_length: 512  # Reduced from 1024
+  min_sequence_length: 50
+  sequence_identity_threshold: 0.95
+
+loss:
+  hierarchy_weight: 0.5
+  label_smoothing: 0.1
+  focal_alpha: 0.25
+  focal_gamma: 2.0
+
+evaluation:
+  threshold_range: [0.01, 1.0, 0.01]
+  metrics: ["fmax", "aupr", "smin"]
+  domains: ["MF", "BP", "CC"]

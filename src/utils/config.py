@@ -31,7 +31,7 @@ class ModelConfig:
     esm_model_name: str = "facebook/esm2_t33_650M_UR50D"
     esm_dim: int = 1280
     kmer_dim: int = 8000
-    property_dim: int = 50
+    property_dim: int = 30  # Updated to match actual property features
     hidden_dim: int = 512
     fusion_dim: int = 256
     num_attention_heads: int = 8
@@ -148,7 +148,15 @@ class Config:
     @staticmethod
     def _dataclass_to_dict(obj) -> Dict[str, Any]:
         """Convert dataclass to dictionary"""
-        return {k: v for k, v in obj.__dict__.items() if not k.startswith('_')}
+        result = {}
+        for k, v in obj.__dict__.items():
+            if not k.startswith('_'):
+                # Convert tuples to lists for YAML serialization
+                if isinstance(v, tuple):
+                    result[k] = list(v)
+                else:
+                    result[k] = v
+        return result
     
     def __repr__(self) -> str:
         return (

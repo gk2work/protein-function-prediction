@@ -1,0 +1,61 @@
+{
+  "terms": {
+    "GO:0003824": {
+      "name": "catalytic activity",
+      "namespace": "molecular_function",
+      "parents": []
+    },
+    "GO:0005515": {
+      "name": "protein binding",
+      "namespace": "molecular_function",
+      "parents": []
+    },
+    "GO:0016740": {
+      "name": "transferase activity",
+      "namespace": "molecular_function",
+      "parents": [
+        "GO:0003824"
+      ]
+    },
+    "GO:0008152": {
+      "name": "metabolic process",
+      "namespace": "biological_process",
+      "parents": []
+    },
+    "GO:0009987": {
+      "name": "cellular process",
+      "namespace": "biological_process",
+      "parents": []
+    },
+    "GO:0065007": {
+      "name": "biological regulation",
+      "namespace": "biological_process",
+      "parents": []
+    },
+    "GO:0005737": {
+      "name": "cytoplasm",
+      "namespace": "cellular_component",
+      "parents": [
+        "GO:0005623"
+      ]
+    },
+    "GO:0005623": {
+      "name": "cell",
+      "namespace": "cellular_component",
+      "parents": []
+    },
+    "GO:0016020": {
+      "name": "membrane",
+      "namespace": "cellular_component",
+      "parents": []
+    }
+  },
+  "children": {
+    "GO:0003824": [
+      "GO:0016740"
+    ],
+    "GO:0005623": [
+      "GO:0005737"
+    ]
+  }
+}

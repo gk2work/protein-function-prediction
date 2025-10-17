@@ -21,7 +21,10 @@ st.set_page_config(
 )
 
 # API configuration
-API_URL = st.secrets.get("API_URL", "http://localhost:8000")
+try:
+    API_URL = st.secrets.get("API_URL", "http://localhost:8000")
+except Exception:
+    API_URL = "http://localhost:8000"
 
 
 def check_api_health():

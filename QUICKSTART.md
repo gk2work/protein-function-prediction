@@ -32,6 +32,7 @@ pip install -r requirements.txt
 ```
 
 For development:
+
 ```bash
 pip install -r requirements-dev.txt
 ```
@@ -51,21 +52,37 @@ python scripts/download_data.py --sample --go-ontology
 ```
 
 This creates:
+
 - `data/raw/sample/sample_proteins.fasta` - Sample protein sequences
 - `data/raw/sample/sample_annotations.gaf` - Sample GO annotations
 - `data/raw/go/go-basic.obo` - GO ontology
 
 ### Step 2: Preprocess Data
 
+**Using wrapper script (Recommended):**
+
 ```bash
-python src/data_preprocessing.py \
+python scripts/preprocess_data.py \
   --uniprot data/raw/sample/sample_proteins.fasta \
   --gaf data/raw/sample/sample_annotations.gaf \
   --obo data/raw/go/go-basic.obo \
   --output data/processed/
 ```
 
+**Or using module syntax:**
+
+```bash
+python -m src.data_preprocessing \
+  --uniprot data/raw/sample/sample_proteins.fasta \
+  --gaf data/raw/sample/sample_annotations.gaf \
+  --obo data/raw/go/go-basic.obo \
+  --output data/processed/
+```
+
+**⚠️ Important:** Never run with `python src/data_preprocessing.py` - it will fail with import errors!
+
 Output:
+
 - `data/processed/train.pkl`
 - `data/processed/val.pkl`
 - `data/processed/test.pkl`
@@ -74,62 +91,105 @@ Output:
 
 ### Step 3: Generate Features
 
+**Using wrapper script (Recommended):**
+
 ```bash
 # Training features
-python src/embedding_generator.py \
+python scripts/generate_embeddings.py \
   --input data/processed/train.pkl \
   --output data/features/train_features.pkl \
   --batch-size 2 \
-  --device cuda
+  --device cpu
 
-# Validation features
-python src/embedding_generator.py \
+# Validation features (if you have validation data)
+python scripts/generate_embeddings.py \
   --input data/processed/val.pkl \
   --output data/features/val_features.pkl \
   --batch-size 2 \
-  --device cuda
+  --device cpu
 ```
 
-**Note:** This step requires GPU and downloads ESM2 model (~2.5GB). First run will take longer.
+**Or using module syntax:**
+
+```bash
+python -m src.embedding_generator \
+  --input data/processed/train.pkl \
+  --output data/features/train_features.pkl \
+  --batch-size 2 \
+  --device cpu
+```
+
+**Note:** This step downloads ESM2 model (~2.5GB) on first run. Use `--device cuda` if you have a GPU.
 
 ### Step 4: Train Model
 
+**Using wrapper script (Recommended):**
+
 ```bash
-python src/training_pipeline.py \
+python scripts/train_model.py \
   --train-features data/features/train_features.pkl \
-  --val-features data/features/val_features.pkl \
+  --val-features data/features/train_features.pkl \
   --go-graph data/processed/go_hierarchy.json \
   --output models/experiment_1/ \
   --batch-size 2 \
-  --device cuda
+  --num-epochs 5 \
+  --device cpu
+```
+
+**Or using module syntax:**
+
+```bash
+python -m src.training_pipeline \
+  --train-features data/features/train_features.pkl \
+  --val-features data/features/train_features.pkl \
+  --go-graph data/processed/go_hierarchy.json \
+  --output models/experiment_1/ \
+  --batch-size 2 \
+  --num-epochs 5 \
+  --device cpu
 ```
 
 Training outputs:
+
 - `models/experiment_1/best_model.pt` - Best model checkpoint
 - `models/experiment_1/training_history.json` - Training metrics
 - `models/experiment_1/checkpoint_epoch_*.pt` - Periodic checkpoints
 
 ### Step 5: Run Inference API
 
+**Using wrapper script (Recommended):**
+
 ```bash
-python src/inference_api.py \
-  --model-path models/experiment_1/best_model.pt \
-  --config-path configs/model_config.yaml \
-  --go-graph-path data/processed/go_hierarchy.json \
-  --host 0.0.0.0 \
-  --port 8000
+python scripts/run_api.py --host 0.0.0.0 --port 8000
+```
+
+**Or using uvicorn directly:**
+
+```bash
+uvicorn src.inference_api:app --host 0.0.0.0 --port 8000 --reload
 ```
 
 API will be available at: http://localhost:8000
 
 Test the API:
+
 ```bash
 curl http://localhost:8000/health
 ```
 
+Interactive API docs: http://localhost:8000/docs
+
 ### Step 6: Launch Web Interface
 
 In a new terminal:
+
+**Using wrapper script (Recommended):**
+
+```bash
+python scripts/run_ui.py
+```
+
+**Or using streamlit directly:**
 
 ```bash
 streamlit run ui/streamlit_app.py
@@ -155,6 +215,7 @@ python scripts/download_data.py --go-ontology
 ```
 
 Or download all at once:
+
 ```bash
 python scripts/download_data.py --all
 ```
@@ -207,6 +268,7 @@ docker-compose up -d
 ```
 
 Services:
+
 - API: http://localhost:8000
 - UI: http://localhost:8501
 - Redis: localhost:6379
@@ -259,11 +321,46 @@ Edit `configs/model_config.yaml` to customize:
 - Data processing parameters
 - Evaluation metrics
 
+## Common Issues
+
+### Import Error: "attempted relative import with no known parent package"
+
+**Problem:** Running files directly like `python src/filename.py` causes import errors.
+
+**Why:** The `src` modules use relative imports (e.g., `from .utils.config import Config`). When you run a file directly, Python doesn't treat it as part of a package, so relative imports fail.
+
+**Solutions:**
+
+1. **Use wrapper scripts (Recommended):**
+
+   ```bash
+   python scripts/preprocess_data.py
+   python scripts/generate_embeddings.py
+   python scripts/train_model.py
+   python scripts/run_api.py
+   python scripts/run_ui.py
+   ```
+
+2. **Use module syntax:**
+
+   ```bash
+   python -m src.data_preprocessing
+   python -m src.embedding_generator
+   python -m src.training_pipeline
+   ```
+
+3. **Never do this:**
+   ```bash
+   python src/data_preprocessing.py  # ❌ WRONG - Will fail!
+   python src/embedding_generator.py  # ❌ WRONG - Will fail!
+   ```
+
 ## Troubleshooting
 
 ### Out of Memory (OOM)
 
 **Solution:** Reduce batch size
+
 ```bash
 python src/training_pipeline.py --batch-size 8  # or lower
 ```
@@ -271,6 +368,7 @@ python src/training_pipeline.py --batch-size 8  # or lower
 ### CUDA Not Available
 
 **Solution:** Use CPU (slower)
+
 ```bash
 python src/training_pipeline.py --device cpu
 ```
@@ -278,6 +376,7 @@ python src/training_pipeline.py --device cpu
 ### ESM2 Model Download Fails
 
 **Solution:** Download manually
+
 ```bash
 python -c "from transformers import EsmModel; EsmModel.from_pretrained('facebook/esm2_t33_650M_UR50D')"
 ```
@@ -285,6 +384,7 @@ python -c "from transformers import EsmModel; EsmModel.from_pretrained('facebook
 ### API Connection Refused
 
 **Solution:** Check if API is running
+
 ```bash
 curl http://localhost:8000/health
 ```
@@ -292,12 +392,14 @@ curl http://localhost:8000/health
 ## Performance Benchmarks
 
 ### Sample Data (3 proteins)
+
 - Preprocessing: ~1 minute
 - Feature extraction: ~2 minutes (GPU) / ~10 minutes (CPU)
 - Training: ~5 minutes (10 epochs)
 - Inference: <2 seconds per protein
 
 ### Full Dataset (~500K proteins)
+
 - Preprocessing: ~2 hours
 - Feature extraction: ~24 hours (GPU) / ~7 days (CPU)
 - Training: ~12-24 hours (100 epochs, GPU)
@@ -306,6 +408,7 @@ curl http://localhost:8000/health
 ## Next Steps
 
 1. **Evaluate Model**: Run evaluation on test set
+
    ```bash
    python src/evaluation_metrics.py \
      --predictions models/experiment_1/test_predictions.pkl \
@@ -347,6 +450,7 @@ MIT License - see LICENSE file for details
 ## Support
 
 For questions or issues:
+
 - Open a GitHub issue
 - Check documentation in `docs/`
 - Review example notebooks in `notebooks/`
