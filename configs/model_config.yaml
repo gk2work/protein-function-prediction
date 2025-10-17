@@ -1,0 +1,46 @@
+# Model Configuration for Protein Function Prediction
+
+data:
+  raw_data_dir: "data/raw"
+  processed_data_dir: "data/processed"
+  features_dir: "data/features"
+  train_split: 0.7
+  val_split: 0.15
+  test_split: 0.15
+  max_sequence_length: 1024
+  min_sequence_length: 50
+  sequence_identity_threshold: 0.95
+
+model:
+  esm_model_name: "facebook/esm2_t33_650M_UR50D"
+  esm_dim: 1280
+  kmer_dim: 8000
+  property_dim: 30
+  hidden_dim: 512
+  fusion_dim: 256
+  num_attention_heads: 8
+  dropout: 0.3
+  use_hierarchy: true
+
+training:
+  batch_size: 32
+  num_epochs: 100
+  learning_rate: 0.00003
+  weight_decay: 0.01
+  warmup_steps: 1000
+  gradient_clip: 1.0
+  early_stopping_patience: 10
+  save_checkpoint_every: 5
+  use_mixed_precision: true
+  num_workers: 4
+
+loss:
+  hierarchy_weight: 0.5
+  label_smoothing: 0.1
+  focal_alpha: 0.25
+  focal_gamma: 2.0
+
+evaluation:
+  threshold_range: [0.01, 1.0, 0.01]
+  metrics: ["fmax", "aupr", "smin"]
+  domains: ["MF", "BP", "CC"]

@@ -1,0 +1,60 @@
+# Core ML/DL frameworks
+torch>=2.0.0
+torchvision>=0.15.0
+torchaudio>=2.0.0
+transformers>=4.30.0
+datasets>=2.12.0
+accelerate>=0.20.0
+
+# Bioinformatics libraries
+biopython>=1.81
+fair-esm>=2.0.0
+biotite>=0.37.0
+goatools>=1.3.1
+
+# Scientific computing
+numpy>=1.24.0
+pandas>=2.0.0
+scipy>=1.10.0
+scikit-learn>=1.3.0
+networkx>=3.1
+
+# Deep learning utilities
+torch-geometric>=2.3.0
+pytorch-lightning>=2.0.0
+torchmetrics>=0.11.0
+
+# Feature extraction and NLP
+sentence-transformers>=2.2.0
+node2vec>=0.4.6
+
+# API and web framework
+fastapi>=0.100.0
+uvicorn[standard]>=0.22.0
+pydantic>=2.0.0
+streamlit>=1.25.0
+
+# Data processing and visualization
+matplotlib>=3.7.0
+seaborn>=0.12.0
+plotly>=5.15.0
+tqdm>=4.65.0
+
+# MLOps and experiment tracking
+mlflow>=2.5.0
+wandb>=0.15.0
+tensorboard>=2.13.0
+
+# Deployment and containerization
+docker>=6.1.0
+redis>=4.6.0
+
+# Utilities
+pyyaml>=6.0
+click>=8.1.0
+python-dotenv>=1.0.0
+requests>=2.31.0
+
+# Performance optimization
+numba>=0.57.0
+psutil>=5.9.0
